@@ -113,7 +113,7 @@ requestAnimationFrame(frame);
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-let chosenColor='#ff7043',tiltOn=false,tiltValue=0,audio=null,musicTimer=null,quality='high';
+let chosenColor='#ff7043',tiltOn=false,tiltValue=0,audio=null,musicTimer=null,quality='high',engineOsc=null,engineGain=null,lastHit=0;
 const palettes={
  sunset:{sky:['#24103e','#c14b70','#ffad62'],ground:'#1b6554',road:'#34344c',edge:'#ff9a68'},
  city:{sky:['#070d27','#272b63','#7c3c89'],ground:'#172b37',road:'#24283c',edge:'#31d8ff'},
@@ -122,11 +122,14 @@ const palettes={
 };
 let currentPalette=palettes.sunset;window.duskTheme=currentPalette;window.duskMode='classic';window.duskCar='vortex';window.duskCarColor='#ff7043';
 const oldStart=start,oldOver=over,oldUpdate=update,oldDraw=draw;
+function audioReady(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!audio)audio=new AC();if(audio.state==='suspended')audio.resume();return audio}catch(e){return null}}
+function startEngineAudio(){const a=audioReady();if(!a||!$('soundToggle').checked||engineOsc)return;try{engineOsc=a.createOscillator();engineGain=a.createGain();engineOsc.type='sawtooth';engineOsc.frequency.value=55;engineGain.gain.value=.0001;engineOsc.connect(engineGain);engineGain.connect(a.destination);engineOsc.start()}catch(e){engineOsc=null;engineGain=null}}
+function updateEngineAudio(){if(!$('soundToggle').checked||!run){if(engineGain&&audio)engineGain.gain.setTargetAtTime(.0001,audio.currentTime,.06);return}startEngineAudio();if(engineOsc&&engineGain&&audio){engineOsc.frequency.setTargetAtTime(48+speed/MAX*115,audio.currentTime,.08);engineGain.gain.setTargetAtTime(.018+speed/MAX*.035,audio.currentTime,.08)}if(hit>0&&lastHit<=0&&audio){const o=audio.createOscillator(),v=audio.createGain();o.type='square';o.frequency.setValueAtTime(150,audio.currentTime);o.frequency.exponentialRampToValueAtTime(55,audio.currentTime+.18);v.gain.setValueAtTime(.07,audio.currentTime);v.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.2);o.connect(v);v.connect(audio.destination);o.start();o.stop(audio.currentTime+.21)}lastHit=hit}
+$('soundToggle').addEventListener('change',()=>{if($('soundToggle').checked){audioReady();startEngineAudio()}else if(engineGain&&audio)engineGain.gain.setTargetAtTime(.0001,audio.currentTime,.04)});
 function setupMusic(){
  if(!$('musicToggle').checked){stopMusic();return}
  try{
-  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-  if(!audio)audio=new AC();if(audio.state==='suspended')audio.resume();
+  if(!audioReady())return;
   if(musicTimer)return;
   let step=0;const notes=[110,146.83,164.81,220,164.81,146.83,123.47,164.81];
   musicTimer=setInterval(()=>{
@@ -175,13 +178,13 @@ start=function(){
  const m=$('mode').value;window.duskMode=m;
  oldStart();
  if(m==='endless')time=Infinity;else if(m==='time')time=60;else time=45;
- setupMusic();
+ audioReady();setupMusic();if($('soundToggle').checked)startEngineAudio();
 };
-over=function(){stopMusic();oldOver();$('go').textContent='RACE AGAIN'};
+over=function(){stopMusic();if(engineGain&&audio)engineGain.gain.setTargetAtTime(.0001,audio.currentTime,.05);oldOver();$('go').textContent='RACE AGAIN'};
 update=function(dt){
  updateInput();
  if(keys.g)speed=Math.min(MAX,speed+MAX*.75*dt);
- oldUpdate(dt);
+ oldUpdate(dt);updateEngineAudio();
  if($('mode').value==='endless')time=99999;
 };
 draw=function(){
