@@ -14,13 +14,14 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 #ov p{margin:0;max-width:34ch;line-height:1.5;opacity:.9}
 button{font:inherit;font-weight:700;color:#1b1030;background:var(--ac);border:0;border-radius:999px;padding:14px 32px;font-size:18px;cursor:pointer}
 button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
-.b{display:none;position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:72px;height:72px;padding:0;border-radius:50%;background:rgba(255,244,224,.22);color:var(--fg);font-size:28px}
-#L{left:16px}#R{left:100px}#B{right:16px}
-@media (pointer:coarse){.b{display:block}}
+.menu{width:min(620px,94vw);padding:clamp(20px,4vw,38px);border:1px solid #ffffff30;border-radius:26px;background:linear-gradient(145deg,rgba(20,17,34,.94),rgba(43,20,42,.94));box-shadow:0 24px 90px #0009;text-align:left;backdrop-filter:blur(18px)}.eyebrow{color:#ffb36c;font-size:11px;letter-spacing:.24em;font-weight:900}.menu h1{margin:10px 0;font-size:clamp(42px,9vw,76px);line-height:.95}.menu h1 em{color:#ff794d}.menu p{margin:12px 0 22px;color:#ddd1d8}.pickers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pickers label,.settingsbox label{display:flex;flex-direction:column;gap:8px;font-size:10px;letter-spacing:.12em;font-weight:900;color:#ffc28f}.pickers select,.settingsbox select{width:100%;background:#211d2b;color:white;border:1px solid #ffffff30;border-radius:10px;padding:12px 8px;font:inherit;font-size:12px;letter-spacing:0}.menuactions{display:flex;gap:10px;margin-top:20px}.menuactions button{flex:1}.secondary{background:#ffffff18;color:white;border:1px solid #ffffff35;font-size:14px}.hint{font-size:11px!important;color:#c8b8c4!important;margin:16px 0 0!important;line-height:1.5}.settings{display:none;position:fixed;inset:0;z-index:8;align-items:center;justify-content:center;background:#080610c9;padding:18px}.settings.show{display:flex}.settingsbox{position:relative;width:min(440px,100%);max-height:90vh;overflow:auto;background:#211b2d;border:1px solid #ffffff30;border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:16px}.settingsbox h2{margin:0;color:#ffad75}.settingsbox .close{position:absolute;right:12px;top:12px;padding:8px 12px;font-size:14px}.toggle{flex-direction:row!important;align-items:center;font-size:13px!important;letter-spacing:0!important;color:#fff!important}.toggle input{accent-color:#ff794d;width:18px;height:18px}.b{display:none;position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:72px;height:72px;padding:0;border-radius:50%;background:rgba(255,244,224,.22);color:var(--fg);font-size:28px}
+#L{left:14px}#R{left:94px}#B{right:14px}#GAS{right:94px;background:rgba(255,115,65,.65)}
+@media (pointer:coarse){.b{display:block}}@media(max-width:560px){.pickers{grid-template-columns:1fr}.menu{max-height:94vh;overflow:auto}.menuactions{flex-direction:column}.b{width:62px;height:62px;font-size:23px}}
 </style></head><body>
 <canvas id="c"></canvas>
-<button class="b" id="L" aria-label="Steer left">◀</button><button class="b" id="R" aria-label="Steer right">▶</button><button class="b" id="B" aria-label="Brake">■</button>
-<div id="ov"><h1 id="t">Dusk Run</h1><p id="d">Gas is automatic. Steer with ← → or A D and brake with ↓ or S. Each lap adds 20 seconds to the clock.</p><button id="go">Start driving</button></div>
+<button class="b" id="L" aria-label="Steer left">◀</button><button class="b" id="R" aria-label="Steer right">▶</button><button class="b" id="B" aria-label="Brake">■</button><button class="b" id="GAS" aria-label="Accelerate">▲</button>
+<div id="ov"><section class="menu"><div class="eyebrow">NIGHT DRIVE • ARCADE RACING</div><h1 id="t">DUSK <em>RUN</em></h1><p id="d">Choose your ride, route and race mode.</p><div class="pickers"><label>GAME MODE<select id="mode"><option value="classic">Dusk Rush</option><option value="time">Time Trial</option><option value="endless">Endless Drive</option><option value="traffic">Traffic Run</option></select></label><label>MAP<select id="map"><option value="sunset">Sunset Coast</option><option value="city">Neon City</option><option value="mountain">Mountain Pass</option><option value="night">Midnight Highway</option></select></label><label>YOUR CAR<select id="carpick"><option value="#ff7043">Vortex GT</option><option value="#46c8ff">Aero S</option><option value="#f5d34f">Raptor X</option><option value="#e6e6ee">Phantom</option></select></label></div><div class="menuactions"><button id="go">START ENGINE</button><button class="secondary" id="settingsOpen">⚙ SETTINGS</button></div><div class="hint">Keyboard: ← → / A D · Brake: ↓ / S · Gamepad supported</div></section></div>
+<div id="settings" class="settings"><div class="settingsbox"><button id="settingsClose" class="close">✕</button><h2>DRIVE SETTINGS</h2><label>Graphics quality<select id="quality"><option value="high">High</option><option value="medium">Balanced</option><option value="low">Performance</option></select></label><label>Steering mode<select id="steering"><option value="buttons">Touch buttons</option><option value="tilt">Phone tilt</option><option value="both">Buttons + tilt</option><option value="wheel">Virtual wheel</option></select></label><label class="toggle"><input id="musicToggle" type="checkbox" checked> Background music</label><label class="toggle"><input id="soundToggle" type="checkbox" checked> Game sound</label><label class="toggle"><input id="vibrateToggle" type="checkbox" checked> Vibration (if supported)</label><button id="tiltEnable" class="secondary">ENABLE PHONE TILT</button><p class="hint">Console/controller: connect a Bluetooth or USB gamepad, then use left stick / D-pad, A to accelerate, B to brake, Start to pause.</p></div></div>
 <script>
 const cv=document.getElementById('c'),g=cv.getContext('2d'),ov=document.getElementById('ov');
 let W,H;const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};rs();addEventListener('resize',rs);
@@ -100,4 +101,93 @@ function draw(){
 let last=performance.now();
 function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(run)update(dt);draw();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
+</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let chosenColor='#ff7043',tiltOn=false,tiltValue=0,audio=null,musicTimer=null,quality='high';
+const palettes={
+ sunset:{sky:['#24103e','#c14b70','#ffad62'],ground:'#1b6554',road:'#34344c',edge:'#ff9a68'},
+ city:{sky:['#070d27','#272b63','#7c3c89'],ground:'#172b37',road:'#24283c',edge:'#31d8ff'},
+ mountain:{sky:['#18283c','#66889b','#d7b28b'],ground:'#52634c',road:'#393c40',edge:'#e8e2d3'},
+ night:{sky:['#030817','#101d43','#334d75'],ground:'#102b2b',road:'#202633',edge:'#d7e7ff'}
+};
+let currentPalette=palettes.sunset;
+const oldStart=start,oldOver=over,oldUpdate=update,oldDraw=draw;
+function setupMusic(){
+ if(!$('musicToggle').checked){stopMusic();return}
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!audio)audio=new AC();if(audio.state==='suspended')audio.resume();
+  if(musicTimer)return;
+  let step=0;const notes=[110,146.83,164.81,220,164.81,146.83,123.47,164.81];
+  musicTimer=setInterval(()=>{
+   if(!run||!$('musicToggle').checked||!audio)return;
+   const o=audio.createOscillator(),v=audio.createGain();o.type='triangle';o.frequency.value=notes[step++%notes.length];
+   v.gain.setValueAtTime(.0001,audio.currentTime);v.gain.exponentialRampToValueAtTime(.035,audio.currentTime+.04);v.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.42);
+   o.connect(v);v.connect(audio.destination);o.start();o.stop(audio.currentTime+.45);
+  },460);
+ }catch(e){}
+}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
+$('musicToggle').addEventListener('change',()=>{if($('musicToggle').checked)setupMusic();else stopMusic()});
+$('settingsOpen').onclick=()=>$('settings').classList.add('show');
+$('settingsClose').onclick=()=>$('settings').classList.remove('show');
+$('quality').onchange=e=>{quality=e.target.value;document.body.dataset.quality=quality};
+$('tiltEnable').onclick=async()=>{
+ try{
+  if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+   const p=await DeviceOrientationEvent.requestPermission();if(p!=='granted')throw Error('Permission not granted');
+  }
+  addEventListener('deviceorientation',e=>{if(e.gamma!==null)tiltValue=Math.max(-1,Math.min(1,e.gamma/28))});
+  tiltOn=true;$('steering').value='tilt';$('tiltEnable').textContent='PHONE TILT ENABLED ✓';
+ }catch(e){$('tiltEnable').textContent='TILT UNAVAILABLE — USE BUTTONS'}
+};
+function pollGamepad(){
+ const pads=navigator.getGamepads?navigator.getGamepads():[];
+ for(const p of pads){if(!p)continue;
+  const axis=p.axes&&p.axes.length?p.axes[0]:0;
+  keys.l=axis<-.18||!!(p.buttons[14]&&p.buttons[14].pressed)?1:0;
+  keys.r=axis>.18||!!(p.buttons[15]&&p.buttons[15].pressed)?1:0;
+  keys.b=!!(p.buttons[1]&&p.buttons[1].pressed)||!!(p.buttons[6]&&p.buttons[6].pressed)?1:0;
+  keys.g=!!(p.buttons[0]&&p.buttons[0].pressed)||!!(p.buttons[7]&&p.buttons[7].pressed)?1:0;
+  if(p.buttons[9]&&p.buttons[9].pressed&&!pollGamepad.pauseLock){pollGamepad.pauseLock=true;if(run){run=false;$('ov').style.display='flex';$('t').textContent='PAUSED';$('d').textContent='Race paused. Resume when ready.';$('go').textContent='RESUME RACE'}else if($('t').textContent==='PAUSED')resumeRace()}
+  if(!p.buttons[9]?.pressed)pollGamepad.pauseLock=false;
+ }
+}
+function resumeRace(){run=true;$('ov').style.display='none';last=performance.now()}
+function updateInput(){
+ pollGamepad();
+ const mode=$('steering').value;
+ if(tiltOn&&(mode==='tilt'||mode==='both')){if(tiltValue<-.12){keys.l=1;keys.r=0}else if(tiltValue>.12){keys.r=1;keys.l=0}else if(mode==='tilt'){keys.l=0;keys.r=0}}
+}
+start=function(){
+ currentPalette=palettes[$('map').value]||palettes.sunset;chosenColor=$('carpick').value;
+ const m=$('mode').value;
+ oldStart();
+ if(m==='endless')time=99999;else if(m==='time')time=60;else time=45;
+ setupMusic();
+};
+over=function(){stopMusic();oldOver();$('go').textContent='RACE AGAIN'};
+update=function(dt){
+ updateInput();
+ if(keys.g)speed=Math.min(MAX,speed+MAX*.75*dt);
+ oldUpdate(dt);
+ if($('mode').value==='endless')time=99999;
+};
+draw=function(){
+ oldDraw();
+ // Add subtle cinematic tint and map-specific horizon glow.
+ const h=H*.48;const grad=g.createLinearGradient(0,0,0,h);
+ grad.addColorStop(0,currentPalette.sky[0]);grad.addColorStop(.68,currentPalette.sky[1]);grad.addColorStop(1,currentPalette.sky[2]);
+ g.save();g.globalAlpha=.20;g.fillStyle=grad;g.fillRect(0,0,W,H*.55);g.restore();
+ // Selected car accent stripe.
+ g.save();g.globalAlpha=.85;g.fillStyle=chosenColor;g.fillRect(W/2-Math.min(W*.035,18),H*.91,Math.min(W*.07,36),5);g.restore();
+};
+const oldFrame=frame;
+frame=function(t){oldFrame(t)};
+$('go').onclick=()=>{if($('t').textContent==='PAUSED')resumeRace();else start()};
+$('settingsClose').addEventListener('click',()=>{$('settings').classList.remove('show')});
+addEventListener('gamepadconnected',()=>{document.querySelector('.hint').textContent='Controller connected ✓ · Left stick steer · A accelerate · B brake · Start pause'});
+})();
 </script></body></html>
