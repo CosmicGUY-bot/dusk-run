@@ -126,19 +126,35 @@ function audioReady(){try{const AC=window.AudioContext||window.webkitAudioContex
 function startEngineAudio(){const a=audioReady();if(!a||!$('soundToggle').checked||engineOsc)return;try{engineOsc=a.createOscillator();engineGain=a.createGain();engineOsc.type='sawtooth';engineOsc.frequency.value=55;engineGain.gain.value=.0001;engineOsc.connect(engineGain);engineGain.connect(a.destination);engineOsc.start()}catch(e){engineOsc=null;engineGain=null}}
 function updateEngineAudio(){if(!$('soundToggle').checked||!run){if(engineGain&&audio)engineGain.gain.setTargetAtTime(.0001,audio.currentTime,.06);return}startEngineAudio();if(engineOsc&&engineGain&&audio){engineOsc.frequency.setTargetAtTime(48+speed/MAX*115,audio.currentTime,.08);engineGain.gain.setTargetAtTime(.018+speed/MAX*.035,audio.currentTime,.08)}if(hit>0&&lastHit<=0&&audio){const o=audio.createOscillator(),v=audio.createGain();o.type='square';o.frequency.setValueAtTime(150,audio.currentTime);o.frequency.exponentialRampToValueAtTime(55,audio.currentTime+.18);v.gain.setValueAtTime(.07,audio.currentTime);v.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.2);o.connect(v);v.connect(audio.destination);o.start();o.stop(audio.currentTime+.21)}lastHit=hit}
 $('soundToggle').addEventListener('change',()=>{if($('soundToggle').checked){audioReady();startEngineAudio()}else if(engineGain&&audio)engineGain.gain.setTargetAtTime(.0001,audio.currentTime,.04)});
+function playMusicNote(freq,type,peak,duration,delay=0){
+ const a=audioReady();if(!a)return;
+ const now=a.currentTime+delay,o=a.createOscillator(),v=a.createGain();
+ o.type=type;o.frequency.setValueAtTime(freq,now);
+ v.gain.setValueAtTime(.0001,now);v.gain.exponentialRampToValueAtTime(peak,now+.025);
+ v.gain.exponentialRampToValueAtTime(.0001,now+duration);
+ o.connect(v);v.connect(a.destination);o.start(now);o.stop(now+duration+.02);
+}
 function setupMusic(){
  if(!$('musicToggle').checked){stopMusic();return}
  try{
-  if(!audioReady())return;
+  const a=audioReady();if(!a)return;
   if(musicTimer)return;
-  let step=0;const notes=[110,146.83,164.81,220,164.81,146.83,123.47,164.81];
+  let step=0;
+  const melody=[261.63,329.63,392,329.63,293.66,349.23,440,349.23];
+  const bass=[130.81,130.81,164.81,164.81,146.83,146.83,174.61,174.61];
   musicTimer=setInterval(()=>{
-   if(!run||!$('musicToggle').checked||!audio)return;
-   const o=audio.createOscillator(),v=audio.createGain();o.type='triangle';o.frequency.value=notes[step++%notes.length];
-   v.gain.setValueAtTime(.0001,audio.currentTime);v.gain.exponentialRampToValueAtTime(.035,audio.currentTime+.04);v.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.42);
-   o.connect(v);v.connect(audio.destination);o.start();o.stop(audio.currentTime+.45);
-  },460);
- }catch(e){}
+   if(!$('musicToggle').checked||!audio)return;
+   if(audio.state==='suspended'){audio.resume();return}
+   if(!run)return;
+   const n=step++%melody.length;
+   playMusicNote(melody[n],'triangle',.085,.31);
+   playMusicNote(bass[n],'sine',.065,.34);
+   if(n%4===0){
+    playMusicNote(melody[n]*1.5,'sine',.027,.95);
+    playMusicNote(melody[(n+2)%8]*1.25,'sine',.022,.95);
+   }
+  },380);
+ }catch(e){console.warn('Background music unavailable',e)}
 }
 function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
 $('musicToggle').addEventListener('change',()=>{if($('musicToggle').checked)setupMusic();else stopMusic()});
